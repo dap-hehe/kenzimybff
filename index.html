@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mood Bible Verse App</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      text-align: center;
+      background-color: #1f2937; /* dark slate (manly base for main page) */
+      color: #f9fafb; /* light text for contrast */
+    }
+
+    header {
+      background-color: #111827; /* darker header */
+      color: #f9fafb;
+      padding: 20px;
+      font-size: 1.5em;
+      font-weight: bold;
+    }
+
+    .container {
+      padding: 30px;
+    }
+
+    .emotions button {
+      padding: 15px 25px;
+      margin: 10px;
+      font-size: 18px;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: 0.3s;
+      color: white;
+    }
+
+    .emotions button:hover {
+      transform: scale(1.05);
+      opacity: 0.9;
+    }
+
+    .verse-card {
+      background-color: rgba(255, 255, 255, 0.9);
+      padding: 20px;
+      margin: 15px auto;
+      border-radius: 12px;
+      width: 80%;
+      box-shadow: 0px 4px 8px rgba(0,0,0,0.1);
+      cursor: pointer;
+      transition: 0.3s;
+      color: #333;
+    }
+
+    .verse-card:hover {
+      background-color: #f4ede3;
+    }
+
+    .back-btn {
+      margin-top: 20px;
+      padding: 12px 20px;
+      border: none;
+      border-radius: 8px;
+      background-color: #111827;
+      color: white;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    .explanation {
+      margin-top: 15px;
+      font-size: 15px;
+      color: #444;
+      line-height: 1.5em;
+      text-align: left;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    God is in the midst of her; she shall not be moved. – Psalm 46:5
+  </header>
+
+  <div class="container" id="mainPage">
+    <h2 style="color:#f9fafb;">How are you feeling today?</h2>
+    <div class="emotions">
+      <button style="background-color:#f4a261;" onclick="showVerses('happy')">😊 Happy</button>
+      <button style="background-color:#457b9d;" onclick="showVerses('sad')">😢 Sad</button>
+      <button style="background-color:#e63946;" onclick="showVerses('angry')">😠 Angry</button>
+      <button style="background-color:#2a9d8f;" onclick="showVerses('anxious')">😟 Anxious</button>
+    </div>
+  </div>
+
+  <div class="container" id="versePage" style="display:none;">
+    <h2 id="emotionTitle"></h2>
+    <div id="versesList"></div>
+    <button class="back-btn" onclick="goBack()">⬅ Back</button>
+  </div>
+
+  <script>
+    const bibleVerses = {
+      happy: [
+        { text: "Psalm 118:24 – This is the day the Lord has made; let us rejoice and be glad in it.", explanation: "This verse reminds us that every single day is a gift from God, not something to take for granted. Even if the day doesn’t go as planned, you can choose to rejoice because God made it for you. Celebrate today with gratitude and let joy overflow, because you are deeply loved." },
+        { text: "Philippians 4:4 – Rejoice in the Lord always. I will say it again: Rejoice!", explanation: "True happiness comes from God, not just circumstances. When you rejoice in the Lord, your joy becomes unshakable even during tough times. Keep smiling, keep shining, because God’s joy will never run out." },
+        { text: "Nehemiah 8:10 – The joy of the Lord is your strength.", explanation: "Happiness isn’t only about emotions—it is also your source of strength. When you feel weak, remember that God’s joy fills you with power to keep going. Stay strong and hopeful, because His joy is your fuel." },
+        { text: "Psalm 16:11 – In Your presence there is fullness of joy.", explanation: "True joy doesn’t come from things but from being close to God. His presence brings peace, security, and unexplainable gladness. Spend time with Him and let His presence brighten your soul—you are never alone." },
+        { text: "Proverbs 17:22 – A cheerful heart is good medicine.", explanation: "Laughter and joy heal both the heart and mind. Choosing to smile in difficult times not only helps you but also lifts others up. Keep a cheerful spirit, because your happiness spreads light to the world." }
+      ],
+      sad: [
+        { text: "Psalm 34:18 – The Lord is close to the brokenhearted and saves those who are crushed in spirit.", explanation: "God draws near to you when your heart is heavy. He listens to your silent cries and strengthens you in your lowest moments. Hold on, because you are never abandoned—God is with you and He will lift you up again." },
+        { text: "Matthew 5:4 – Blessed are those who mourn, for they will be comforted.", explanation: "Jesus promises comfort in your sorrow. Your pain is seen, and your tears are precious to God. Keep trusting that joy will come again—you will not always feel this way, and brighter days are ahead." },
+        { text: "Revelation 21:4 – He will wipe every tear from their eyes.", explanation: "This verse gives hope that sadness is temporary. God Himself promises a future with no more pain or tears. Don’t lose heart—your tears today will be turned into joy tomorrow." },
+        { text: "John 14:27 – My peace I give you. Do not let your hearts be troubled.", explanation: "When sadness overwhelms you, God offers peace that the world cannot give. His peace silences fear and brings rest to your soul. Breathe deeply and know—you are safe in His hands." },
+        { text: "Psalm 147:3 – He heals the brokenhearted and binds up their wounds.", explanation: "God is the ultimate healer, not just of physical wounds but of emotional ones too. He gently restores what has been broken. Stay strong—healing is on its way, and God’s love will make you whole again." }
+      ],
+      angry: [
+        { text: "Ephesians 4:26 – In your anger do not sin.", explanation: "Anger is a natural emotion, but it should not control you. This verse reminds you to pause and seek God’s wisdom before reacting. Take a deep breath—peace is stronger than anger, and God helps you overcome it." },
+        { text: "James 1:19-20 – Everyone should be quick to listen, slow to speak and slow to become angry.", explanation: "Patience and understanding calm the fire of anger. Listening before reacting leads to peace and clarity. Practice patience and remember—kindness has more power than anger ever will." },
+        { text: "Proverbs 15:1 – A gentle answer turns away wrath.", explanation: "When faced with conflict, a soft word can turn enemies into friends. Gentleness diffuses anger and invites peace. Choose calmness, and you will find freedom from bitterness." },
+        { text: "Colossians 3:8 – But now you must rid yourselves of anger, rage, malice...", explanation: "God wants you to let go of destructive anger so that your heart can be filled with His peace. Releasing anger makes room for joy and love. Choose forgiveness—you will feel lighter and freer." },
+        { text: "Proverbs 16:32 – Better a patient person than a warrior.", explanation: "Patience is greater than force, and calmness stronger than battle. God blesses those who wait calmly instead of lashing out. Be patient and you will be victorious in ways that matter most." }
+      ],
+      anxious: [
+        { text: "Philippians 4:6-7 – Do not be anxious about anything... and the peace of God will guard your hearts.", explanation: "God invites you to bring every worry to Him through prayer. When you surrender your fears, His peace takes over and shields you. Trust Him fully—you are stronger and braver than your fears." },
+        { text: "1 Peter 5:7 – Cast all your anxiety on him because he cares for you.", explanation: "This verse reminds you that your burdens are not meant to be carried alone. God loves you deeply and wants to take your worries. Hand them over to Him and walk lighter—He is holding you securely." },
+        { text: "Matthew 6:34 – Do not worry about tomorrow.", explanation: "Worry steals today’s peace by dragging you into tomorrow’s problems. God is already in your tomorrow, preparing the way for you. Live one day at a time—you are in good hands." },
+        { text: "Isaiah 41:10 – Do not fear, for I am with you.", explanation: "Fear loses its grip when you remember God is right beside you. He strengthens and upholds you through everything. Stand firm—you are never walking alone." },
+        { text: "Psalm 55:22 – Cast your cares on the Lord and he will sustain you.", explanation: "God promises to carry your burdens and give you the strength to endure. Even when you feel weak, His strength will hold you. Trust Him—He will never let you fall." }
+      ]
+    };
+
+    function showVerses(emotion) {
+      document.getElementById("mainPage").style.display = "none";
+      document.getElementById("versePage").style.display = "block";
+
+      const title = emotion.charAt(0).toUpperCase() + emotion.slice(1);
+      document.getElementById("emotionTitle").innerText = title + " Verses";
+
+      const list = document.getElementById("versesList");
+      list.innerHTML = "";
+
+      // background color per emotion
+      if (emotion === "happy") document.body.style.backgroundColor = "#ffe5b4";  
+      if (emotion === "sad") document.body.style.backgroundColor = "#a8dadc";  
+      if (emotion === "angry") document.body.style.backgroundColor = "#ffb3b3";  
+      if (emotion === "anxious") document.body.style.backgroundColor = "#b7e4c7";  
+
+      bibleVerses[emotion].forEach((verse) => {
+        const card = document.createElement("div");
+        card.className = "verse-card";
+        card.innerText = verse.text;
+        card.onclick = () => {
+          if (card.querySelector(".explanation")) {
+            card.querySelector(".explanation").remove();
+          } else {
+            const exp = document.createElement("div");
+            exp.className = "explanation";
+            exp.innerText = verse.explanation;
+            card.appendChild(exp);
+          }
+        };
+        list.appendChild(card);
+      });
+    }
+
+    function goBack() {
+      document.getElementById("versePage").style.display = "none";
+      document.getElementById("mainPage").style.display = "block";
+      document.body.style.backgroundColor = "#1f2937"; // reset to manly dark slate
+    }
+  </script>
+</body>
+</html>
